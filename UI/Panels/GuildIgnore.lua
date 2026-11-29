@@ -190,12 +190,16 @@ function M:ShowMembers()
         if not self.selected then return end
         local details = self.details
         details:ClearAllPoints()
-        local right = UI.Frames.main:GetRight()
-        local screenRight = UIParent:GetRight()
-        if right and screenRight and screenRight - right >= details:GetWidth() + 8 then
-                details:SetPoint("TOPLEFT", UI.Frames.main, "TOPRIGHT", 4, -42)
+        local main = UI.Frames.main
+        local left, right = main:GetLeft(), main:GetRight()
+        local screenRight = UIParent:GetRight() / main:GetScale()
+        local neededWidth = details:GetWidth() + 8
+        if right and screenRight - right >= neededWidth then
+                details:SetPoint("TOPLEFT", main, "TOPRIGHT", 4, -42)
+        elseif left and left >= neededWidth then
+                details:SetPoint("TOPRIGHT", main, "TOPLEFT", -4, -42)
         else
-                details:SetPoint("TOPRIGHT", UI.Frames.main, "TOPLEFT", -4, -42)
+                details:SetPoint("TOPRIGHT", main, "TOPRIGHT", -12, -42)
         end
         details:Show()
         self:RefreshMembers()

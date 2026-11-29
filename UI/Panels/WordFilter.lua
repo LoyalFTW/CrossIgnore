@@ -150,6 +150,7 @@ function M:Build(panel, CrossIgnore, CrossIgnoreDB)
         defaultSortAsc = true,
     })
     self.table:GetFrame():SetPoint("TOPLEFT", 10, -45)
+    self.table:GetFrame():SetPoint("BOTTOMLEFT", 10, 111)
 
     self.table:SetOnSelectionChanged(function(entry)
         UI.State.selectedWord = entry
@@ -164,7 +165,7 @@ function M:Build(panel, CrossIgnore, CrossIgnoreDB)
         end
     end)
 
-    local newWordInput = W:CreateEditBox(panel, 200, 24, "TOPLEFT", 15, -365)
+    local newWordInput = W:CreateEditBox(panel, 200, 24, "BOTTOMLEFT", 15, 71)
     W:AttachPlaceholder(newWordInput, L["SEARCH_PLACEHOLDERINPUT"])
     newWordInput:SetScript("OnEnterPressed", function(selfBox)
         self:AddNewWord(newWordInput)
@@ -180,13 +181,13 @@ function M:Build(panel, CrossIgnore, CrossIgnoreDB)
         dropdown:SetPoint("TOPLEFT", newWordInput, "TOPRIGHT", 0, 3)
     end
 
-    local addBtn = W:CreateButton(panel, L["ADD_WORD_BTN"], "TOPLEFT", 10, -401, 100, 26, function()
+    local addBtn = W:CreateButton(panel, L["ADD_WORD_BTN"], "BOTTOMLEFT", 10, 33, 100, 26, function()
         self:AddNewWord(newWordInput)
     end)
-    local removeBtn = W:CreateButton(panel, L["REMOVE_WORD_BTN"], "TOPLEFT", 122, -401, 110, 26, function()
+    local removeBtn = W:CreateButton(panel, L["REMOVE_WORD_BTN"], "BOTTOMLEFT", 122, 33, 110, 26, function()
         self:RemoveSelectedWord()
     end)
-    local removeAllBtn = W:CreateButton(panel, L["REMOVE_ALL_BTN"], "TOPLEFT", 244, -401, 100, 26, function()
+    local removeAllBtn = W:CreateButton(panel, L["REMOVE_ALL_BTN"], "BOTTOMLEFT", 244, 33, 100, 26, function()
         StaticPopup_Show("CROSSIGNORE_CONFIRM_REMOVE_ALL_WORDS")
     end)
 

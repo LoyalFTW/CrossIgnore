@@ -109,6 +109,7 @@ function M:Build(panel, CrossIgnore)
         defaultSortAsc = true,
     })
     self.table:GetFrame():SetPoint("TOPLEFT", 10, -70)
+    self.table:GetFrame():SetPoint("BOTTOMLEFT", 10, 46)
 
     self.table:SetOnSelectionChanged(function(entry)
         UI.State.selectedPlayer = entry

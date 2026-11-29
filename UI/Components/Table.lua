@@ -50,7 +50,7 @@ function TableWidget:New(parent, opts)
     o:_BuildHeader()
 
     o.scrollFrame, o.scrollChild = W:CreateScrollFrame(o.frame, o.width, o.height - Theme.header.height, "TOPLEFT", 0, -Theme.header.height)
-    o.scrollFrame:SetPoint("TOPLEFT", 0, -Theme.header.height)
+    o.scrollFrame:SetPoint("BOTTOMLEFT", 0, 0)
 
     return o
 end
