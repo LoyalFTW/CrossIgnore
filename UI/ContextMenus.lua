@@ -9,11 +9,16 @@ function CrossIgnore:GetWordSearchText()
     return searchBox and searchBox:GetText() or ""
 end
 
-local function ShowStyledDropdown(items, anchorFrame)
+local function ShowStyledDropdown(items, anchorFrame, title)
     if MenuUtil and MenuUtil.CreateContextMenu then
         MenuUtil.CreateContextMenu(anchorFrame, function(_, rootDescription)
+            if title then rootDescription:CreateTitle(title) end
             for _, item in ipairs(items) do
-                rootDescription:CreateButton(item.text, item.func)
+                if item.isChecked then
+                    rootDescription:CreateCheckbox(item.text, item.isChecked, item.func)
+                else
+                    rootDescription:CreateButton(item.text, item.func)
+                end
             end
         end)
         return
@@ -27,17 +32,42 @@ local function ShowStyledDropdown(items, anchorFrame)
 
     local function initialize(self, level)
         if not level then return end
+        if title then
+            local info = UIDropDownMenu_CreateInfo()
+            info.text = title
+            info.isTitle = true
+            info.notCheckable = true
+            UIDropDownMenu_AddButton(info, level)
+        end
         for _, item in ipairs(items) do
             local info = UIDropDownMenu_CreateInfo()
             info.text = item.text
             info.func = item.func
-            info.notCheckable = true
+            info.notCheckable = not item.isChecked
+            if item.isChecked then
+                info.checked = item.isChecked
+                info.isNotRadio = true
+                info.keepShownOnClick = true
+            end
             UIDropDownMenu_AddButton(info, level)
         end
     end
 
     UIDropDownMenu_Initialize(CrossIgnoreMenuFrame, initialize, "MENU")
     ToggleDropDownMenu(1, nil, CrossIgnoreMenuFrame, anchorFrame, 0, 0)
+end
+
+function CrossIgnore:ShowBlizzardMessageMenu(anchorFrame)
+    local blockHandler = self.BlockHandler
+    local items = {}
+    for _, category in ipairs(blockHandler.blizzardMessageCategories) do
+        items[#items + 1] = {
+            text = L[category.label],
+            isChecked = function() return blockHandler:IsBlizzardCategoryHidden(category) end,
+            func = function() blockHandler:ToggleBlizzardCategory(category) end,
+        }
+    end
+    ShowStyledDropdown(items, anchorFrame, L["HIDE_BLIZZ_CATEGORIES"])
 end
 
 local function CreateCustomPopup(title, defaultText, onAccept)
