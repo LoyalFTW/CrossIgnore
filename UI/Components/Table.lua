@@ -152,6 +152,9 @@ local function compareValues(sortKey, a, b)
         vb = tonumber(vb) or 0
         return va, vb, true
     end
+    if type(va) == "boolean" or type(vb) == "boolean" then
+        return va and 1 or 0, vb and 1 or 0, true
+    end
     va = SafeLower(va)
     vb = SafeLower(vb)
     return va, vb, false
@@ -268,6 +271,7 @@ function TableWidget:Refresh()
         local row = self:_AcquireRow()
         row.entry = entry
         row.alt = (idx % 2 == 0)
+        row:SetAlpha(self.opts.rowAlpha and self.opts.rowAlpha(entry) or 1)
         local c = (row.alt and Theme.row.alt) or Theme.row.normal
         if self.selected and self.selected.entry == entry then
             row.bg:SetColorTexture(unpack(Theme.row.select))
@@ -300,6 +304,7 @@ function TableWidget:Refresh()
                     local newVal = selfCB:GetChecked() and true or false
                     entry[col.key] = newVal
                     if col.onToggle then col.onToggle(entry, newVal, row) end
+                    if self.opts.rowAlpha then row:SetAlpha(self.opts.rowAlpha(entry)) end
                 end)
             else
                 local raw = entry[col.key]

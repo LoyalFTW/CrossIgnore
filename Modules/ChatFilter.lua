@@ -203,6 +203,14 @@ end
 local compiledMatchers = {}
 local reusableBuckets = {}
 
+local function GetEnabledWord(entry)
+    if type(entry) == "table" then
+        if entry.enabled ~= false then return entry.normalized end
+    elseif type(entry) == "string" then
+        return entry:lower()
+    end
+end
+
 local function BuildMatcherForChannel(channelKey, patterns)
     if not patterns or #patterns == 0 then
         compiledMatchers[channelKey] = nil
@@ -234,7 +242,7 @@ local function CompilePatternsForChannel(channelKey)
 
     for _, entry in ipairs(list) do
         if type(entry) == "table" or type(entry) == "string" then
-            local wordLower = (type(entry) == "table" and entry.normalized) or (type(entry) == "string" and entry:lower())
+            local wordLower = GetEnabledWord(entry)
             if wordLower and wordLower ~= "" then
                 if type(entry) == "table" and entry.strict then
                     local core = BuildStrictCore(wordLower)
@@ -249,7 +257,7 @@ local function CompilePatternsForChannel(channelKey)
         end
     end
 
-    compiledMatchers[channelKey] = bucket
+    compiledMatchers[channelKey] = #bucket > 0 and bucket or nil
 end
 
 local function CompilePatterns()
@@ -282,7 +290,7 @@ local function IsFilteredMessage(msg, sender, event, ...)
 
         local list = filters[key] or {}
         for _, entry in ipairs(list) do
-            local word = (type(entry) == "table" and entry.normalized) or (type(entry) == "string" and entry:lower())
+            local word = GetEnabledWord(entry)
             local strict = type(entry) == "table" and entry.strict or false
             if word then
                 if strict then
@@ -428,7 +436,7 @@ local function IsFilteredForChannel(msg, sender, channelKey)
     local list = filters[channelKey] or {}
 
     for _, entry in ipairs(list) do
-        local word = (type(entry) == "table" and entry.normalized) or (type(entry) == "string" and entry:lower())
+        local word = GetEnabledWord(entry)
         local strict = type(entry) == "table" and entry.strict or false
         if word then
             if strict then
@@ -626,7 +634,7 @@ end
 function ChatFilter:SetWordStrict(word, channel, strict)
     if not word or word == "" then return end
     local filters = self:GetFilters()
-    local key = NormalizeChannelKey(channel or "all channels")
+    local key = filters[channel] and channel or NormalizeChannelKey(channel or "all channels")
     filters[key] = filters[key] or {}
 
     for idx, entry in ipairs(filters[key]) do
@@ -638,6 +646,26 @@ function ChatFilter:SetWordStrict(word, channel, strict)
                 local normalized = entry:lower()
                 filters[key][idx] = { word = entry, normalized = normalized, strict = not not strict }
             end
+            break
+        end
+    end
+
+    self:UpdateEventRegistration()
+end
+
+function ChatFilter:SetWordEnabled(word, channel, enabled)
+    if not word or word == "" then return end
+    local filters = self:GetFilters()
+    local list = filters[channel] or filters[NormalizeChannelKey(channel or "all channels")]
+    if type(list) ~= "table" then return end
+
+    local lowered = word:lower()
+    for idx, entry in ipairs(list) do
+        if type(entry) == "table" and entry.word and entry.word:lower() == lowered then
+            entry.enabled = not not enabled
+            break
+        elseif type(entry) == "string" and entry:lower() == lowered then
+            list[idx] = { word = entry, normalized = lowered, strict = false, enabled = not not enabled }
             break
         end
     end

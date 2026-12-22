@@ -13,7 +13,7 @@ function CrossIgnore:LoadDefaultBlockedWords()
     if filters[oldKey] then
         for _, entry in ipairs(filters[oldKey]) do
             local word = type(entry) == "table" and entry.word or entry
-            local strict = type(entry) == "table" and entry.strict or true
+            local strict = type(entry) ~= "table" or entry.strict ~= false
             local normalized = word:lower()
 
             local exists = false
@@ -30,6 +30,7 @@ function CrossIgnore:LoadDefaultBlockedWords()
                     word       = word,
                     normalized = normalized,
                     strict     = strict,
+                    enabled    = type(entry) ~= "table" or entry.enabled ~= false,
                 })
             end
         end

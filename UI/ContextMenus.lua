@@ -211,10 +211,14 @@ function CrossIgnore:ShowEditWordPopup(entry)
                 and words[channelName]
                 and words[channelName][wordIndex]
             then
+                local stored = words[channelName][wordIndex]
                 words[channelName][wordIndex] = {
                     word = newWord,
                     normalized = newWord:lower(),
+                    strict = type(stored) == "table" and stored.strict or false,
+                    enabled = type(stored) ~= "table" or stored.enabled ~= false,
                 }
+                self.ChatFilter:UpdateEventRegistration()
             end
 
             entry.word = newWord

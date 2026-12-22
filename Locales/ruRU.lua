@@ -43,6 +43,8 @@ ns.Locales.ruRU = {
     FILTERED_MESSAGES_TOTAL = "Всего отфильтровано: %d",
     CHAT_TYPE_HEADER     = "Тип чата",
     STRICT_BAN_HEADER    = "Строгий запрет",
+    WORD_ENABLED_HEADER  = "Enabled",
+    WORD_ENABLED_TOOLTIP = "Uncheck to temporarily stop blocking messages with this word in the selected chat type. Check again to resume blocking.",
     CHANNEL_SERVICES     = "торговля (услуги): город",
     OLD_CHANNEL_SERVICES = "4. Услуги",
 

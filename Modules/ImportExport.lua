@@ -6,8 +6,8 @@ local CopyEntry = ns.CoreInternals.CopyEntry
 local PREFIX = "CrossIgnore:1:"
 
 local function WordDetails(entry)
-    if type(entry) == "string" then return entry, false end
-    if type(entry) == "table" then return entry.word, entry.strict == true end
+    if type(entry) == "string" then return entry, false, true end
+    if type(entry) == "table" then return entry.word, entry.strict == true, entry.enabled ~= false end
 end
 
 local function ReadLegacyWords(text)
@@ -54,6 +54,7 @@ local function ValidateTransfer(data)
     return type(data) == "table" and type(data.forever) == "boolean"
         and ValidateList(data.words, function(entry)
             return IsText(entry.channel) and IsText(entry.word) and type(entry.strict) == "boolean"
+                and (entry.enabled == nil or type(entry.enabled) == "boolean")
         end)
         and ValidateList(data.rules, function(rule)
             return IsText(rule.name) and #rule.name <= 120 and type(rule.enabled) == "boolean"
@@ -74,9 +75,9 @@ function CrossIgnore:ExportLists()
 
     for channel, list in pairs(ChatFilter:GetFilters()) do
         for _, entry in ipairs(list) do
-            local word, strict = WordDetails(entry)
+            local word, strict, enabled = WordDetails(entry)
             if IsText(word) then
-                data.words[#data.words + 1] = { channel = ChatFilter:NormalizeChannelKey(channel), word = word, strict = strict }
+                data.words[#data.words + 1] = { channel = ChatFilter:NormalizeChannelKey(channel), word = word, strict = strict, enabled = enabled }
             end
         end
     end
@@ -151,7 +152,7 @@ local function MergeWords(words)
         local normalized = entry.word:lower()
         local index = positions[normalized] or #list + 1
         positions[normalized] = index
-        list[index] = { word = entry.word, strict = entry.strict, normalized = normalized }
+        list[index] = { word = entry.word, strict = entry.strict, normalized = normalized, enabled = entry.enabled ~= false }
     end
 end
 

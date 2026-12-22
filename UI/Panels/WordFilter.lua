@@ -113,31 +113,20 @@ function M:Build(panel, CrossIgnore, CrossIgnoreDB)
     end)
 
     local columns = {
-        { key="word",    label=L["BANNED_WORDS_HEADER2"], width=180 },
-        { key="channel", label=L["CHAT_TYPE_HEADER"],     width=140, format=function(v) return CapitalizeWords(v) end },
-        { key="strict",  label=L["STRICT_BAN_HEADER"],    width=80, type="check",
+        { key="word",    label=L["BANNED_WORDS_HEADER2"], width=130, noWrap=true },
+        { key="channel", label=L["CHAT_TYPE_HEADER"],     width=130, noWrap=true, format=function(v) return CapitalizeWords(v) end },
+        { key="strict",  label=L["STRICT_BAN_HEADER"],    width=90, type="check", padX=30,
             tooltipTitle=L["STRICT_BAN_HEADER"],
             tooltipText=L["STRICT_BAN_TOOLTIP_TEXT"],
             onToggle=function(entry, newVal)
-                local db = CrossIgnoreDB
-                if entry and db and db.global and db.global.filters and db.global.filters.words then
-                    local channelTable = db.global.filters.words[entry.channelName]
-                    if channelTable and channelTable[entry.wordIndex] then
-                        if type(channelTable[entry.wordIndex]) == "table" then
-                            channelTable[entry.wordIndex].strict = newVal
-                        else
-                            local existingWord = SafeString(channelTable[entry.wordIndex])
-                            channelTable[entry.wordIndex] = {
-                                word = existingWord,
-                                normalized = existingWord:lower(),
-                                strict = newVal
-                            }
-                        end
-                    end
-                end
-                if CrossIgnore.ChatFilter and CrossIgnore.ChatFilter.SetWordStrict then
-                    CrossIgnore.ChatFilter:SetWordStrict(entry.word, entry.channelName, newVal)
-                end
+                CrossIgnore.ChatFilter:SetWordStrict(entry.word, entry.channelName, newVal)
+            end
+        },
+        { key="enabled", label=L["WORD_ENABLED_HEADER"], width=60, type="check", padX=20,
+            tooltipTitle=L["WORD_ENABLED_HEADER"],
+            tooltipText=L["WORD_ENABLED_TOOLTIP"],
+            onToggle=function(entry, newVal)
+                CrossIgnore.ChatFilter:SetWordEnabled(entry.word, entry.channelName, newVal)
             end
         },
     }
@@ -148,6 +137,7 @@ function M:Build(panel, CrossIgnore, CrossIgnoreDB)
         height = 280 + Theme.header.height,
         defaultSortKey = "word",
         defaultSortAsc = true,
+        rowAlpha = function(entry) return entry.enabled and 1 or 0.55 end,
     })
     self.table:GetFrame():SetPoint("TOPLEFT", 10, -45)
     self.table:GetFrame():SetPoint("BOTTOMLEFT", 10, 111)

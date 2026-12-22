@@ -43,6 +43,8 @@ ns.Locales.frFR = {
     FILTERED_MESSAGES_TOTAL = "Filtrés au total : %d",
     CHAT_TYPE_HEADER     = "Type de chat",
     STRICT_BAN_HEADER    = "Blocage strict",
+    WORD_ENABLED_HEADER  = "Enabled",
+    WORD_ENABLED_TOOLTIP = "Uncheck to temporarily stop blocking messages with this word in the selected chat type. Check again to resume blocking.",
     CHANNEL_SERVICES     = "commerce (services) - cité",
     OLD_CHANNEL_SERVICES = "4. Services",
 

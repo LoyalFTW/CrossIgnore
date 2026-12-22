@@ -14,9 +14,9 @@ function Data.BuildWordList(CrossIgnoreDB)
         if type(words) == "table" then
             for idx, w in ipairs(words) do
                 if type(w) == "string" then
-                    out[#out+1] = { word = w, channel = ch, strict = false, wordIndex = idx, channelName = ch }
+                    out[#out+1] = { word = w, channel = ch, strict = false, enabled = true, wordIndex = idx, channelName = ch }
                 elseif type(w) == "table" and w.word then
-                    out[#out+1] = { word = w.word, channel = ch, strict = w.strict or false, wordIndex = idx, channelName = ch }
+                    out[#out+1] = { word = w.word, channel = ch, strict = w.strict or false, enabled = w.enabled ~= false, wordIndex = idx, channelName = ch }
                 end
             end
         end
